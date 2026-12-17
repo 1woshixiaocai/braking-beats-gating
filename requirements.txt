@@ -1,0 +1,8 @@
+metadrive-simulator==0.4.3
+numpy>=1.21.6,<2.0
+gymnasium>=0.28,<1.0
+pandas>=2.0
+matplotlib>=3.7
+scikit-learn>=1.3
+tabulate>=0.9
+opencv-python==4.8.1.78

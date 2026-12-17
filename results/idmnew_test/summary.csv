@@ -1,0 +1,7 @@
+                  n  sum_crash    comp     oor
+method                                        
+idmnew          180     3.1667  0.6133  0.1333
+idmnew_brake35  180     1.7000  0.6780  0.1556
+idmnew_brake40  180     1.2667  0.6927  0.1611
+idmnew_rass35   180     2.8667  0.6266  0.1278
+idmnew_rass40   180     2.6333  0.6419  0.1389

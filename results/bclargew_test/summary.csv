@@ -1,0 +1,7 @@
+                    n  sum_crash    comp     oor
+method                                          
+bclargew          180     2.5333  0.5248  0.3889
+bclargew_brake35  180     1.4000  0.5778  0.4722
+bclargew_brake40  180     0.9667  0.5912  0.4889
+bclargew_rass35   180     1.9667  0.5439  0.4444
+bclargew_rass40   180     1.7333  0.5588  0.4444
