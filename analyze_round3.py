@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE / "x" / "results"
+ROOT = HERE / "results"
 B = 10000
 RNG = np.random.default_rng(2026)
 

@@ -15,13 +15,14 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "x" / "results"
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "results"
 B = 10000
 RNG = np.random.default_rng(12345)
 
 
 def load_stage(name):
-    files = sorted(glob.glob(str(ROOT / name / "*.csv")))
+    files = [f for f in sorted(glob.glob(str(ROOT / name / "*.csv")))
+             if not f.endswith("summary.csv")]
     if not files:
         return None
     return pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
@@ -43,11 +44,11 @@ def ci_mean(x, rng=RNG):
     return float(x.mean()), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))
 
 
-def paired_diff(a, b):
+def paired_diff(a, b, rng=RNG):
     """a, b: aligned arrays (method A vs method B per seed). Positive = A larger."""
     d = np.asarray(a, float) - np.asarray(b, float)
     obs = float(d.mean())
-    idx = RNG.integers(0, len(d), size=(B, len(d)))
+    idx = rng.integers(0, len(d), size=(B, len(d)))
     bs = d[idx].mean(axis=1)
     lo, hi = np.percentile(bs, [2.5, 97.5])
     p = 2.0 * min((bs <= 0).mean(), (bs >= 0).mean())
@@ -60,15 +61,15 @@ def get_seed_table(ps, method):
     return s
 
 
-def contrast(ps, m_a, m_b):
+def contrast(ps, m_a, m_b, rng=RNG):
     a = get_seed_table(ps, m_a)
     b = get_seed_table(ps, m_b)
     common = a.index.intersection(b.index)
     a, b = a.loc[common], b.loc[common]
     return {
-        "delta_crash": paired_diff(a.sum_crash.values, b.sum_crash.values),
-        "delta_comp": paired_diff(a.mean_comp.values, b.mean_comp.values),
-        "delta_perep": paired_diff(a.mean_crash.values, b.mean_crash.values),
+        "delta_crash": paired_diff(a.sum_crash.values, b.sum_crash.values, rng),
+        "delta_comp": paired_diff(a.mean_comp.values, b.mean_comp.values, rng),
+        "delta_perep": paired_diff(a.mean_crash.values, b.mean_crash.values, rng),
     }
 
 
@@ -155,13 +156,54 @@ def main():
             f"{dp['delta']:+.3f} [{dp['lo']:+.3f}, {dp['hi']:+.3f}] | {dp['p']:.4f} |"
         )
 
-    # Holm over the 9 "supervisor vs own base" contrasts (3 bases x 3 supervisors-ish)
-    fam = [k for k in report["contrasts"] if k.split("_vs_")[1] in ("idm", "ct", "bc", "bclarge")]
+    # Holm over the pre-specified "supervisor vs own base" family (3 bases x margins);
+    # the pass-through gate variants are exploratory and stay outside the family.
+    fam = [k for k in report["contrasts"]
+           if k.split("_vs_")[1] in ("idm", "ct", "bc", "bclarge") and not k.startswith("gate")]
     if fam:
         hp = holm([(k, report["contrasts"][k]["delta_crash"]["p"]) for k in fam])
         report["holm_primary_crash"] = hp
         md.append("\nHolm-adjusted p (primary family: supervisor vs own base): " +
                   ", ".join(f"{k}={v:.4f}" for k, v in hp.items()))
+
+    # ------------------------------------------------- pass-through gate variants (exploratory)
+    # Separate RNG stream and table so the primary numbers above stay bit-identical.
+    gate_stages = {st: load_stage(st) for st in ["gateidm_test", "gatebclarge_test"]}
+    if all(v is not None for v in gate_stages.values()):
+        gps = per_seed(pd.concat([gate_stages[k] for k in sorted(gate_stages)], ignore_index=True))
+        base_ps = per_seed(pd.concat(
+            [stages[k] for k in ["e1", "s3", "bclarge_test"] if stages[k] is not None], ignore_index=True))
+        gps_all = pd.concat([base_ps, gps], ignore_index=True)
+        rng_gate = np.random.default_rng(12345)
+        report["gate_test_methods"] = {}
+        md.append("\n## Pass-through gate variants (test seeds, exploratory)")
+        md.append("| Method | n | Sum crash [95% CI] | Per-ep crash | Completion [95% CI] |")
+        md.append("|---|---|---|---|---|")
+        for m, s in gps.groupby("method"):
+            sc = ci_mean(s.sum_crash.values, rng_gate)
+            cp = ci_mean(s.mean_comp.values, rng_gate)
+            report["gate_test_methods"][m] = {"sum_crash": sc, "per_ep": float(s.mean_crash.mean()),
+                                              "comp": cp, "n": int(len(s))}
+            md.append(f"| {m} | {len(s)} | {fmt_ci(sc)} | {s.mean_crash.mean():.3f} | {fmt_ci(cp)} |")
+        gate_pairs = [
+            ("gateidm_gate35", "idm"), ("gateidm_gate40", "idm"),
+            ("gateidm_gate35", "idm_brake_d35"), ("gateidm_gate40", "idm_brake_d40"),
+            ("gateidm_gate35", "idm_rass_d35"), ("gateidm_gate40", "idm_rass_d40"),
+            ("gatebclarge_gate35", "bclarge"), ("gatebclarge_gate40", "bclarge"),
+            ("gatebclarge_gate35", "bclarge_brake35"), ("gatebclarge_gate40", "bclarge_brake40"),
+            ("gatebclarge_gate35", "bclarge_rass35"), ("gatebclarge_gate40", "bclarge_rass40"),
+        ]
+        report["gate_contrasts"] = {}
+        md.append("\n| A | B | dCrash [95% CI] | p | dComp [95% CI] | p |")
+        md.append("|---|---|---|---|---|---|")
+        for a, b in gate_pairs:
+            c = contrast(gps_all, a, b, rng_gate)
+            report["gate_contrasts"][f"{a}_vs_{b}"] = c
+            dc, dp = c["delta_crash"], c["delta_comp"]
+            md.append(
+                f"| {a} | {b} | {dc['delta']:+.3f} [{dc['lo']:+.3f}, {dc['hi']:+.3f}] | {dc['p']:.4f} | "
+                f"{dp['delta']:+.3f} [{dp['lo']:+.3f}, {dp['hi']:+.3f}] | {dp['p']:.4f} |"
+            )
 
     # ---------------------------------------------------------------- diagnostics
     if stages["e1"] is not None:

@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE / "x" / "results"
+ROOT = HERE / "results"
 OUT = HERE / "figs"
 OUT.mkdir(exist_ok=True)
 

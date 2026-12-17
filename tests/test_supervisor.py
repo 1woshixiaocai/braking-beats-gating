@@ -91,6 +91,20 @@ def test_no_intervention_mode_still_monitors():
     assert info["triggered"] and info["branch"] == "none"
 
 
+def test_gate_pass_returns_planner_action_on_lateral():
+    p = SupervisorParams(d_safe=3.5)
+    # pass-through gate: lateral conflict returns the planner action verbatim,
+    # including a throttle below RASS's 0.25 floor
+    out, info = rass_step([0, 0], 0.0, 10.0, [[0.0, 2.5]], [[10.0, 0.0]], [0.0, 0.1], p, "gate_pass")
+    assert info["triggered"], info
+    assert info["branch"] == "lateral", info
+    assert abs(out[0] - 0.0) < 1e-9 and abs(out[1] - 0.1) < 1e-9
+    # longitudinal conflict still brakes
+    out2, info2 = rass_step([0, 0], 0.0, 5.0, [[3.0, 0.0]], [[0.0, 0.0]], [0.2, 0.6], p, "gate_pass")
+    assert info2["branch"] == "longitudinal", info2
+    assert abs(out2[0] - 0.1) < 1e-9 and abs(out2[1] + 1.0) < 1e-9
+
+
 def test_bearing_range():
     p = SupervisorParams()
     rng = np.random.default_rng(0)

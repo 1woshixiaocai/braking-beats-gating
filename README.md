@@ -46,13 +46,18 @@ The per-seed CSVs in `results/` are the raw outputs; the numbers in the paper ar
 recomputed from them with paired bootstrap (10,000 resamples):
 
 ```bash
-python paper_numbers.py        # tables / CIs -> paper_numbers.json
+python paper_numbers.py        # tables / CIs -> paper_numbers.json and .md
 python analyze_round3.py       # AEB, replication, unseen-topology contrasts
 ```
 
+The pass-through gate contrasts are printed in a separate section of
+`paper_numbers.md` and written under `gate_contrasts` in the JSON; they use a
+separate bootstrap stream so the primary numbers stay identical.
+
 Key result folders: `e1` (IDM, CT, BC-20 test), `e4` (BC-20), `s1`/`s2`/`s3`
 (brake-only sweeps), `bclarge_test` and `bclarge_val` (BC-200), `aeb*_test`
-(AEB/TTC baseline), `idmx_extra`/`bclargex_extra` (fresh seeds 70-99),
+(AEB/TTC baseline), `gateidm_test`/`gatebclarge_test` (pass-through gate
+variant, 3.5 m and 4.0 m), `idmx_extra`/`bclargex_extra` (fresh seeds 70-99),
 `idmnew_test`/`bclargew_test` (roundabout SOS, T-junction SUS).
 
 To re-run one configuration from scratch, e.g. IDM with brake-only at 3.5 m on
