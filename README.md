@@ -17,13 +17,14 @@ two MLP behaviour clones) in MetaDrive 0.4.3, with paired multi-seed statistics.
 | `rass/config.py` | Method matrix, seeds (tuning 0-19, test 20-49, replication 70-99) |
 | `rass/policies.py`, `rass/env_utils.py` | MetaDrive policy wrappers and logging |
 | `rass/bc.py`, `train_bc.py` | Behaviour-clone training (BC-20, BC-200) |
+| `models/` | Trained weights used in the paper: `bc_mlp.pkl` (BC-20) and `bc_large.pkl` (BC-200) |
 | `run_experiments.py` | Stages E1/E3/E4/E5/E6 (multi-process, resumable) |
 | `run_supplement.py` | Supplementary stages s1-s3 (other planners, brake-only sweeps) |
 | `run_planner_eval.py` | Generic evaluator for one planner with chosen supervisors |
 | `paper_numbers.py`, `analyze_round3.py` | Recompute every number/CI in the paper |
 | `make_figures.py` | Regenerate Figs. 1-3 |
 | `results/` | Per-seed CSVs for every reported configuration |
-| `tests/test_supervisor.py` | Ten unit tests for the supervisor logic (no MetaDrive needed) |
+| `tests/test_supervisor.py` | Eleven unit tests for the supervisor logic (no MetaDrive needed) |
 
 ## Environment
 
@@ -33,6 +34,7 @@ MetaDrive 0.4.3 requires Python < 3.12.
 conda create -y -n rass python=3.9
 conda activate rass
 pip install -r requirements.txt
+# Optional conservative Python 3.9 lock: pip install -r requirements-lock.txt
 # MetaDrive assets (128 MB, not on PyPI):
 # download https://github.com/metadriverse/metadrive/releases/download/MetaDrive-0.4.3/assets.zip
 # and extract it into <site-packages>/metadrive/ so that metadrive/assets/version.txt reads 0.4.3
@@ -67,6 +69,15 @@ the held-out seeds:
 xvfb-run -a python run_planner_eval.py --base idm --tag idm --split test \
     --supervisors none,brake35,brake40,rass35,rass40,gate35,gate40 --workers 8
 ```
+
+For a learned planner, pass the bundled weights, e.g. BC-200:
+
+```bash
+xvfb-run -a python run_planner_eval.py --base bc --model models/bc_large.pkl \
+    --tag bclarge --split test --workers 8
+```
+
+The paper is indexed by tag `smc2027-submission`.
 
 ## Licence
 

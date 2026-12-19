@@ -98,13 +98,15 @@ def main():
     ps_test = per_seed(test)
     report["test_methods"] = {}
     md.append("## Test-seed summary (seeds 20-49, 9 cells)")
-    md.append("| Method | n | Sum crash [95% CI] | Per-ep crash | Completion [95% CI] |")
+    md.append("| Method | n | Sum crash [95% CI] | Per-ep crash [95% CI] | Completion [95% CI] |")
     md.append("|---|---|---|---|---|")
     for m, s in ps_test.groupby("method"):
         sc = ci_mean(s.sum_crash.values)
         cp = ci_mean(s.mean_comp.values)
-        report["test_methods"][m] = {"sum_crash": sc, "per_ep": float(s.mean_crash.mean()), "comp": cp, "n": int(len(s))}
-        md.append(f"| {m} | {len(s)} | {fmt_ci(sc)} | {s.mean_crash.mean():.3f} | {fmt_ci(cp)} |")
+        pe_ci = tuple(v / 9.0 for v in sc)  # nine cells per seed: per-episode rate = sum / 9
+        report["test_methods"][m] = {"sum_crash": sc, "per_ep": float(s.mean_crash.mean()),
+                                     "per_ep_ci": list(pe_ci), "comp": cp, "n": int(len(s))}
+        md.append(f"| {m} | {len(s)} | {fmt_ci(sc)} | {fmt_ci(pe_ci)} | {fmt_ci(cp)} |")
 
     md.append("\n## Paired contrasts on test seeds (A vs B; negative delta_crash = A fewer collisions)")
     contrasts = [
