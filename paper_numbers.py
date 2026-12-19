@@ -207,6 +207,40 @@ def main():
                 f"{dp['delta']:+.3f} [{dp['lo']:+.3f}, {dp['hi']:+.3f}] | {dp['p']:.4f} |"
             )
 
+    # ------------------------------------------------- PPO reinforcement-learning planner (revision extension)
+    # Separate RNG stream so the primary and gate numbers above stay bit-identical.
+    ppo_stage = load_stage("ppo_test")
+    if ppo_stage is not None:
+        pps = per_seed(ppo_stage)
+        rng_ppo = np.random.default_rng(12345)
+        report["ppo_test_methods"] = {}
+        md.append("\n## PPO planner (test seeds, added in revision)")
+        md.append("| Method | n | Sum crash [95% CI] | Per-ep crash | Completion [95% CI] |")
+        md.append("|---|---|---|---|---|")
+        for m, s in pps.groupby("method"):
+            sc = ci_mean(s.sum_crash.values, rng_ppo)
+            cp = ci_mean(s.mean_comp.values, rng_ppo)
+            report["ppo_test_methods"][m] = {"sum_crash": sc, "per_ep": float(s.mean_crash.mean()),
+                                             "comp": cp, "n": int(len(s))}
+            md.append(f"| {m} | {len(s)} | {fmt_ci(sc)} | {s.mean_crash.mean():.3f} | {fmt_ci(cp)} |")
+        ppo_pairs = [
+            ("ppo_brake35", "ppo"), ("ppo_brake40", "ppo"),
+            ("ppo_rass35", "ppo"), ("ppo_rass40", "ppo"),
+            ("ppo_aeb", "ppo"), ("ppo_gate35", "ppo"), ("ppo_gate40", "ppo"),
+            ("ppo_brake35", "ppo_rass35"), ("ppo_brake40", "ppo_rass40"),
+        ]
+        report["ppo_contrasts"] = {}
+        md.append("\n| A | B | dCrash [95% CI] | p | dComp [95% CI] | p |")
+        md.append("|---|---|---|---|---|---|")
+        for a, b in ppo_pairs:
+            c = contrast(pps, a, b, rng_ppo)
+            report["ppo_contrasts"][f"{a}_vs_{b}"] = c
+            dc, dp = c["delta_crash"], c["delta_comp"]
+            md.append(
+                f"| {a} | {b} | {dc['delta']:+.3f} [{dc['lo']:+.3f}, {dc['hi']:+.3f}] | {dc['p']:.4f} | "
+                f"{dp['delta']:+.3f} [{dp['lo']:+.3f}, {dp['hi']:+.3f}] | {dp['p']:.4f} |"
+            )
+
     # ---------------------------------------------------------------- diagnostics
     if stages["e1"] is not None:
         e1 = stages["e1"]
