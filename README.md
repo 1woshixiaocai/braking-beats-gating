@@ -1,105 +1,54 @@
-# Braking Beats Gating — Code and Data
+# When a Vehicle Ahead Looks Lateral at Closest Approach
 
-Code, configurations and per-seed result files for the paper
+Reproducibility branch for Jiawei Li and Gang He. The original project remains in the repository root. See [the original README](README.original.md) for historical context. The earlier PPO training script mentioned there was not included in revision 6193717. This release evaluates fixed weights. It does not retrain PPO.
 
-> **Braking Beats Gating: A Multi-Seed Empirical Study of Training-Free Rollout
-> Safety Supervisors for Autonomous Driving** (submitted to IEEE SMC 2027)
+## Offline analysis
 
-The repository compares a conflict-type-aware rollout supervisor (RASS) with
-plain brake-only supervision on five base planners (IDM, constant throttle, two
-MLP behaviour clones, and a PPO reinforcement-learning planner) in MetaDrive
-0.4.3, with paired multi-seed statistics.
+From the branch root, use Python 3.12 in a clean environment. The dependencies are needed only once. Running the analysis requires no network, GPU, simulator, pickle loading or user account.
 
-## Layout
-
-| Path | Content |
-|---|---|
-| `rass/supervisor.py` | Pure-NumPy supervisor: `none`, `brake_only`, `rass`, `gate_pass`, `aeb` |
-| `rass/config.py` | Method matrix, seeds (tuning 0-19, test 20-49, replication 70-99) |
-| `rass/policies.py`, `rass/env_utils.py` | MetaDrive policy wrappers and logging |
-| `rass/bc.py`, `train_bc.py` | Behaviour-clone training (BC-20, BC-200) |
-| `train_rl.py` | PPO RL planner training (Stable-Baselines3) |
-| `models/` | Trained weights used in the paper: `bc_mlp.pkl` (BC-20), `bc_large.pkl` (BC-200), `ppo_planner.zip` (PPO, 2.5e5-step checkpoint) |
-| `run_experiments.py` | Stages E1/E3/E4/E5/E6 (multi-process, resumable) |
-| `run_supplement.py` | Supplementary stages s1-s3 (other planners, brake-only sweeps) |
-| `run_planner_eval.py` | Generic evaluator for one planner with chosen supervisors |
-| `paper_numbers.py`, `analyze_round3.py` | Recompute every number/CI in the paper |
-| `make_figures.py` | Regenerate Figs. 1-3 |
-| `results/` | Per-seed CSVs for every reported configuration |
-| `tests/test_supervisor.py` | Eleven unit tests for the supervisor logic (no MetaDrive needed) |
-
-## Environment
-
-MetaDrive 0.4.3 requires Python < 3.12.
-
-```bash
-conda create -y -n rass python=3.9
-conda activate rass
-pip install -r requirements.txt
-# Optional conservative Python 3.9 lock: pip install -r requirements-lock.txt
-# MetaDrive assets (128 MB, not on PyPI):
-# download https://github.com/metadriverse/metadrive/releases/download/MetaDrive-0.4.3/assets.zip
-# and extract it into <site-packages>/metadrive/ so that metadrive/assets/version.txt reads 0.4.3
+```sh
+cd reproduction
+python -m pip install -r requirements.txt
+python -B reproduce.py
 ```
 
-Headless runs need `xvfb-run -a -s "-screen 0 1280x720x24" python ...`.
+The runner verifies the frozen files, regenerates tables from episode flags, compares all five numeric fragments with the submission and renders three plots in paper/. The stored fragments are regression checks only. All reported confidence intervals are pointwise. Plot appearance may vary with fonts.
 
-## Reproducing the tables
+| Manuscript item | Output under reproduction/ | Source |
+|---|---|---|
+| Table I | paper/controlled.tex | data/core |
+| Table II | paper/paired_tests.tex and effects.tex | core, validation and fair |
+| Table III | paper/tuned.tex | fair/tune.csv and test.csv |
+| Table IV | paper/extension.tex | extension/extra.csv and held.csv |
+| Figs. 1–3 | paper/geometry.pdf, angles.pdf and calibration.pdf | analytic example, bearing logs and seven-point calibration |
 
-The per-seed CSVs in `results/` are the raw outputs; the numbers in the paper are
-recomputed from them with paired bootstrap (10,000 resamples):
+## Reading the evidence
 
-```bash
-python paper_numbers.py        # tables / CIs -> paper_numbers.json and .md
-python analyze_round3.py       # AEB, replication, unseen-topology contrasts
+The 46,170 executions include repeated conditions. Each comparison uses complete seed clusters, never the nominal execution count as independent sample size. The archive also includes 4,050 older records and separate smoke checks excluded from the new estimates.
+
+- Original study (17,820 runs). Seeds 300–329 cover the controlled experiment and exploratory checks. Seeds 330–359 cover the follow-up and paired environment rebuild. The two readings in Fig. 2 come from the same vehicle in one Front frame. Some reused environments diverged before the first alert. The fresh runs investigate this issue.
+- Seven-point study (17,280). Calibration used seeds 360–369 and test used 400–429. The collision-first rule minimizes vehicle crashes, then the crash/departure union, then maximizes arrivals, minimizes brake share and minimizes distance threshold. Budget selection first minimizes excess over 1%. The target may be infeasible. The code name mpc denotes Search, a three-action rollout comparator.
+- Expansion (11,070). The ten-point grid reuses the initial seven thresholds and adds 5.5, 6.0 and 6.5 m. Both parameter sets are evaluated on 450–479. Lag uses the last supervisor state and current planner action, with the current state on the first step. Identical settings share observations. Selection frequencies are descriptive, conditional on the ten calibration seeds.
+- analysis/results, fair/contrasts.csv, extension/paired.csv and extension/stability.csv contain the diagnostics. V is a vehicle collision flag, U is the union of any crash and road departure. B counts supervisor brake commands per 100 steps. Multiplicity adjustment applies separately within each defined family. Conditions beyond the specified primary tests are exploratory.
+- Scope is MetaDrive 0.4.3 with fixed checkpoints. The supplied weights and code follow the [original licence](LICENSE). Never deserialize untrusted model files.
+
+## Optional simulation on Linux
+
+Use a separate working copy with Python 3.10. These commands can take substantial time and may download assets. Run sequentially in reproduction/server. No rerun is required for the offline checks.
+
+```sh
+export PYTHON=python3.10 WORKERS=16 PYTHONHASHSEED=0
+bash launch.sh smoke
+bash launch.sh core
+bash launch.sh junction
+bash launch.sh burden
+.venv/bin/python bearing.py
+.venv/bin/python validate_gate.py
+WORKERS=6 .venv/bin/python fresh.py
+cp ../fair/fair.py ../extension/extension.py .
+.venv/bin/python fair.py
+.venv/bin/python extension.py
 ```
 
-The pass-through gate contrasts are printed in a separate section of
-`paper_numbers.md` and written under `gate_contrasts` in the JSON; they use a
-separate bootstrap stream so the primary numbers stay identical.
+The last two scripts use 18 workers. Output goes to runs/. Use fresh stage directories. Keep new runs separate from the frozen checksums. Earlier software and asset versions may affect reproducibility. The PPO actor in server/actor.npz was derived from models/ppo_planner.zip in the repository root. To inspect conversion, copy fair/export.py and that zip to a separate directory and run export.py using PyTorch 2.7.1. The conversion checks 500 synthetic inputs. No original PPO training pipeline is claimed.
 
-Key result folders: `e1` (IDM, CT, BC-20 test), `e4` (BC-20), `s1`/`s2`/`s3`
-(brake-only sweeps), `bclarge_test` and `bclarge_val` (BC-200), `ppo_test`
-(PPO with all supervisor variants), `ppoval250_val` (PPO checkpoint selection on
-validation seeds 50-69), `aeb*_test` (AEB/TTC baseline),
-`gateidm_test`/`gatebclarge_test` (pass-through gate variant, 3.5 m and 4.0 m),
-`idmx_extra`/`bclargex_extra` (fresh seeds 70-99), `idmnew_test`/`bclargew_test`
-(roundabout SOS, T-junction SUS).
-
-To re-run one configuration from scratch, e.g. IDM with brake-only at 3.5 m on
-the held-out seeds:
-
-```bash
-xvfb-run -a python run_planner_eval.py --base idm --tag idm --split test \
-    --supervisors none,brake35,brake40,rass35,rass40,gate35,gate40 --workers 8
-```
-
-For a learned planner, pass the bundled weights, e.g. BC-200:
-
-```bash
-xvfb-run -a python run_planner_eval.py --base bc --model models/bc_large.pkl \
-    --tag bclarge --split test --workers 8
-```
-
-PPO planner (54 parallel environments, seeds 100-149; the released weight is the
-2.5e5-step checkpoint, selected on validation seeds 50-69 by lowest collision
-sum; training ran to 1e6 steps):
-
-```bash
-xvfb-run -a python train_rl.py --timesteps 1000000 --envs-per-cell 6 --n-steps 512 \
-    --batch-size 512 --save-every 250000 --out models/ppo_ckpt_run.zip --ckpt-dir models/ppo_ckpt
-xvfb-run -a python run_planner_eval.py --base ppo --model models/ppo_planner.zip \
-    --tag ppo --split test \
-    --supervisors none,brake35,brake40,rass35,rass40,aeb,gate35,gate40 --workers 8
-```
-
-PPO contrasts are reported separately (`ppo_test_methods`, `ppo_contrasts` in
-`paper_numbers.json`) with their own bootstrap stream; they do not enter the
-pre-specified four-planner Holm family.
-
-The paper is indexed by tag `smc2027-submission`.
-
-## Licence
-
-MIT (see `LICENSE`). Third-party components keep their own licences; MetaDrive is
-distributed under the Apache-2.0 licence.

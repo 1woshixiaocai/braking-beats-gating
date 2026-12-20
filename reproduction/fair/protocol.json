@@ -1,0 +1,15 @@
+{
+  "code": "c3c27983380d545e0375ea739b2e0407e32f93af7db98d847d417d30668ca1ac",
+  "parent": "2d2d8ef6df9ef262baace7fbe9ad32d7145730dbd97cc2fa44b5fcd640cf6736",
+  "ppo": "20fab91a9805d6dc3acd87ddd2bdbc8118d712f803259dba8ab9a160c04dbabb",
+  "tune": [
+    360,
+    369
+  ],
+  "test": [
+    400,
+    429
+  ],
+  "budget_pct": 1,
+  "primary": "tuned now minus tuned front, crash_vehicle, Holm over 3 planners, other comparisons exploratory"
+}

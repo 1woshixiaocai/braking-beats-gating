@@ -1,0 +1,17 @@
+{
+  "stage": "smoke",
+  "code": "2d2d8ef6df9ef262baace7fbe9ad32d7145730dbd97cc2fa44b5fcd640cf6736",
+  "model": "615655c8a1c94e88c094e5e4822686c40f3e37a81446c688eb601f3960bb1897",
+  "seeds": [
+    900
+  ],
+  "python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+  "packages": {
+    "metadrive-simulator": "0.4.3",
+    "scikit-learn": "1.6.1",
+    "numpy": "1.26.4",
+    "panda3d": "1.10.13",
+    "gymnasium": "0.29.1",
+    "scipy": "1.13.1"
+  }
+}

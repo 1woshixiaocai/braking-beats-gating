@@ -1,0 +1,56 @@
+{
+  "idm": {
+    "front": {
+      "best": "front50",
+      "budget": "front50"
+    },
+    "now": {
+      "best": "now45",
+      "budget": "now35"
+    },
+    "all": {
+      "best": "all50",
+      "budget": "all30"
+    },
+    "mpc": {
+      "best": "mpc45",
+      "budget": "mpc30"
+    }
+  },
+  "bc": {
+    "front": {
+      "best": "front50",
+      "budget": "front45"
+    },
+    "now": {
+      "best": "now50",
+      "budget": "now35"
+    },
+    "all": {
+      "best": "all45",
+      "budget": "all30"
+    },
+    "mpc": {
+      "best": "mpc45",
+      "budget": "mpc30"
+    }
+  },
+  "ppo": {
+    "front": {
+      "best": "front50",
+      "budget": "front20"
+    },
+    "now": {
+      "best": "now50",
+      "budget": "now20"
+    },
+    "all": {
+      "best": "all50",
+      "budget": "all20"
+    },
+    "mpc": {
+      "best": "mpc50",
+      "budget": "mpc20"
+    }
+  }
+}

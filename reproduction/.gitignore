@@ -1,0 +1,14 @@
+build/
+paper/
+analysis/results/
+server/runs/
+server/.venv/
+__pycache__/
+fair/contrasts.csv
+fair/results.csv
+fair/evaluation.csv
+fair/agreement.csv
+fair/calibration.csv
+extension/paired.csv
+extension/outcomes.csv
+extension/stability.csv

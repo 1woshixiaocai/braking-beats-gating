@@ -1,0 +1,20 @@
+{
+  "study": "2d2d8ef6df9ef262baace7fbe9ad32d7145730dbd97cc2fa44b5fcd640cf6736",
+  "fair": "c3c27983380d545e0375ea739b2e0407e32f93af7db98d847d417d30668ca1ac",
+  "code": "fa0d73f90e1cea4d79fa8a4b77bf33d3b65e5f60a5f1fd5bf4eb4f72f7dcb15d",
+  "original": "29e429205b720c3cab68ecb2f36f1281aa1c82f04996062e08ea8a641d9c7ae4",
+  "extra": [
+    55,
+    60,
+    65
+  ],
+  "calibration": [
+    360,
+    369
+  ],
+  "test": [
+    450,
+    479
+  ],
+  "primary": "expanded collision-first Now minus Front V, Holm over 3 models. Other effects exploratory. Supervisor observes previous frame, first frame current. Planner and actuator unmodified."
+}
