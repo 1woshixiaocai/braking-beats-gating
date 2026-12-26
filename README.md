@@ -2,6 +2,10 @@
 
 Reproducibility branch for Jiawei Li and Gang He. The original project remains in the repository root. See [the original README](README.original.md) for historical context. The earlier PPO training script mentioned there was not included in revision 6193717. This release evaluates fixed weights. It does not retrain PPO.
 
+## Contact identity and braking
+
+See [target_audit](target_audit/) for replay pairs, object matching, paired uncertainty and brake-share sensitivity.
+
 ## Table VI and geometry diagnostics
 
 See [table_vi](table_vi/README.md) for paired grid comparisons, the fresh-environment geometry check, mobility and map sensitivity.
