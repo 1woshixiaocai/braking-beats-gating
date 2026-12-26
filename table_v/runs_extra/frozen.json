@@ -1,0 +1,57 @@
+{
+  "bc": {
+    "best": [
+      "front100",
+      "now95"
+    ],
+    "cal_pass": true,
+    "match_B": [
+      1.3276574222372082,
+      1.320556826849733
+    ],
+    "matched": [
+      "front60",
+      "now40"
+    ],
+    "target": 1.3,
+    "upper_hit": [
+      "front100"
+    ]
+  },
+  "idm": {
+    "best": [
+      "front80",
+      "now45"
+    ],
+    "cal_pass": true,
+    "match_B": [
+      1.6804625431554427,
+      1.6809338521400778
+    ],
+    "matched": [
+      "front55",
+      "now40"
+    ],
+    "target": 1.7,
+    "upper_hit": []
+  },
+  "ppo": {
+    "best": [
+      "front100",
+      "now70"
+    ],
+    "cal_pass": true,
+    "match_B": [
+      9.634691639247448,
+      9.708268933539413
+    ],
+    "matched": [
+      "front54",
+      "now30"
+    ],
+    "target": 10.0,
+    "upper_hit": [
+      "front100"
+    ]
+  }
+}

@@ -2,6 +2,10 @@
 
 Reproducibility branch for Jiawei Li and Gang He. The original project remains in the repository root. See [the original README](README.original.md) for historical context. The earlier PPO training script mentioned there was not included in revision 6193717. This release evaluates fixed weights. It does not retrain PPO.
 
+## Table V and calibration sensitivity
+
+See [table_v](table_v/README.md) for the independent follow-up data, scripts, verification commands and exploratory checks. The earlier pipeline below covers Tables I-IV and Figures 1-3.
+
 ## Offline analysis
 
 From the branch root, use Python 3.12 in a clean environment. The dependencies are needed only once. Running the analysis requires no network, GPU, simulator, pickle loading or user account.

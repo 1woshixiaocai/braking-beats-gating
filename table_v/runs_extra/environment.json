@@ -1,0 +1,12 @@
+{
+  "manifest": "1438568ba7312d45508d70ef03903bd9ea33ec87ce8f6da62834048292c0c7f0",
+  "packages": {
+    "gymnasium": "0.29.1",
+    "metadrive-simulator": "0.4.3",
+    "numpy": "1.26.4",
+    "panda3d": "1.10.13",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.13.1"
+  },
+  "python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]"
+}
