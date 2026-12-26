@@ -1,0 +1,6 @@
+group,straight_lateral_alert,pairs,front_only,now_only,both
+FL,0.0,90,21,3,27
+FL,1.0,74,24,1,5
+LF,0.0,15,2,0,6
+LF,1.0,3,0,0,0
+same,,358,0,0,21

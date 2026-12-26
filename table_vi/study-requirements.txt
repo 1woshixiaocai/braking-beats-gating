@@ -1,0 +1,14 @@
+setuptools==75.8.0
+metadrive-simulator==0.4.3
+numpy==1.26.4
+gymnasium==0.29.1
+scikit-learn==1.6.1
+scipy==1.13.1
+opencv-python==4.8.1.78
+matplotlib==3.9.2
+shapely==2.0.6
+pygame==2.6.1
+panda3d==1.10.13
+panda3d-gltf==0.13
+mediapy==1.2.2
+

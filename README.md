@@ -2,6 +2,10 @@
 
 Reproducibility branch for Jiawei Li and Gang He. The original project remains in the repository root. See [the original README](README.original.md) for historical context. The earlier PPO training script mentioned there was not included in revision 6193717. This release evaluates fixed weights. It does not retrain PPO.
 
+## Table VI and geometry diagnostics
+
+See [table_vi](table_vi/README.md) for paired grid comparisons, the fresh-environment geometry check, mobility and map sensitivity.
+
 ## Table V and calibration sensitivity
 
 See [table_v](table_v/README.md) for the independent follow-up data, scripts, verification commands and exploratory checks. The earlier pipeline below covers Tables I-IV and Figures 1-3.

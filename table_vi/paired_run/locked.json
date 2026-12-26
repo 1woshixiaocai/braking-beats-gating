@@ -1,0 +1,82 @@
+{
+  "bootstrap": 20000,
+  "hash": "0b7c4fe221437833c51efedb1a7ceb4c7301008ef055fcef45b7c75693c6b083",
+  "high": {
+    "bc": [
+      "front100",
+      "now95"
+    ],
+    "idm": [
+      "front80",
+      "now45"
+    ],
+    "ppo": [
+      "front100",
+      "now70"
+    ]
+  },
+  "low": {
+    "bc": [
+      "front65",
+      "now50"
+    ],
+    "idm": [
+      "front65",
+      "now45"
+    ],
+    "ppo": [
+      "front65",
+      "now65"
+    ]
+  },
+  "new": 1350,
+  "outcome": "(NOW-FRONT at 10 m grid) minus (NOW-FRONT at 6.5 m grid); V Holm over 3 planners",
+  "protocol": "Post hoc paired sensitivity; no retuning; same seed/map/density, not identical trajectories",
+  "reused": 1620,
+  "rng": 20270517,
+  "run": {
+    "bc": [
+      "front65",
+      "now50"
+    ],
+    "idm": [
+      "front65"
+    ],
+    "ppo": [
+      "front65",
+      "now65"
+    ]
+  },
+  "seeds": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    518,
+    519,
+    520,
+    521,
+    522,
+    523,
+    524,
+    525,
+    526,
+    527,
+    528,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    539
+  ]
+}
