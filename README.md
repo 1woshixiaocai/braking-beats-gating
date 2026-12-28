@@ -2,6 +2,10 @@
 
 Reproducibility branch for Jiawei Li and Gang He. The original project remains in the repository root. See [the original README](README.original.md) for historical context. The earlier PPO training script mentioned there was not included in revision 6193717. This release evaluates fixed weights. It does not retrain PPO.
 
+## Heading and first contact
+
+[Reproduce the heading analysis](target_audit/heading/) from 165 paired prefixes. The offline check uses the archived contact table and recomputes the seed bootstrap.
+
 ## Contact identity and braking
 
 See [target_audit](target_audit/) for replay pairs, object matching, paired uncertainty and brake-share sensitivity.
